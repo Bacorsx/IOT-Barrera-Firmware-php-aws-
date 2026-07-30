@@ -8,8 +8,8 @@
 #include <Servo.h>
 
 // -------------------- WiFi --------------------
-const char* SSID     = "ELIMINADO";
-const char* PASSWORD = "ELIMINADO";
+const char* SSID     = "";
+const char* PASSWORD = "";
 
 // Endpoint que recibe el UID y registra intento en BD
 const char* SERVER_URL      = "http://3.214.181.94/insertar_intento_directo.php";
