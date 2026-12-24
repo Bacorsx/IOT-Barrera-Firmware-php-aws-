@@ -8,8 +8,10 @@
 #include <Servo.h>
 
 // -------------------- WiFi --------------------
-const char* SSID     = "";
-const char* PASSWORD = "";
+// Los datos de la red están en secrets.h (no se sube a Git). Copia secrets.example.h como secrets.h
+#include "secrets.h"
+const char* SSID     = WIFI_SSID;
+const char* PASSWORD = WIFI_PASSWORD;
 
 // Endpoint que recibe el UID y registra intento en BD
 const char* SERVER_URL      = "http://3.214.181.94/insertar_intento_directo.php";

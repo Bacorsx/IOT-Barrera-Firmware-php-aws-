@@ -1,0 +1,4 @@
+# Claves locales
+config.local.php
+secrets.h
+.env

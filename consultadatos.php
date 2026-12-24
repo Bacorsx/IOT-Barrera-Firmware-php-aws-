@@ -1,10 +1,14 @@
 <?php
-$cont=mysqli_connect('localhost','root','Admin12345','AppIOT');
-$sql="select * from usuarios where usuario='".$_GET['usu']."' and clave='
-".$_GET['pass']."'";
-$result=mysqli_query($cont,$sql);
-$num=mysqli_num_rows($result);
-$val=array('estado'=>$num==null?'0':$num);
-echo json_encode($val); 
-
-?>
+require_once __DIR__ . '/db.php'; // $mysqli
+$usu  = $_GET['usu'] ?? '';
+$pass = $_GET['pass'] ?? '';
+$num  = 0;
+$stmt = $mysqli->prepare('SELECT COUNT(*) FROM usuarios WHERE usuario = ? AND clave = ?');
+if ($stmt) {
+    $stmt->bind_param('ss', $usu, $pass);
+    $stmt->execute();
+    $stmt->bind_result($num);
+    $stmt->fetch();
+    $stmt->close();
+}
+echo json_encode(['estado' => $num ? $num : '0']);
