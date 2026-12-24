@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="azul">#0B47C2</color>
+    <color name="tinta">#111A2E</color>
+    <color name="suave">#4A556C</color>
+    <color name="linea">#D3DAEA</color>
+    <color name="relleno">#EAF0FF</color>
+    <color name="rojo">#C01722</color>
+    <color name="blanco">#FFFFFF</color>
+</resources>

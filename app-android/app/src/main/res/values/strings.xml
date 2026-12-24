@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_nombre">Tranquera</string>
+    <string name="ingreso_titulo">Ingresa a tu condominio</string>
+    <string name="activar_titulo">Crea tu clave</string>
+    <string name="correo">Correo</string>
+    <string name="codigo">Código de administración</string>
+    <string name="clave">Clave</string>
+    <string name="clave_nueva">Clave nueva, de al menos 10 caracteres</string>
+    <string name="servidor">Dirección del servidor</string>
+    <string name="ingresar">Ingresar</string>
+    <string name="guardar_clave">Guardar clave</string>
+    <string name="tengo_codigo">Tengo un código para crear mi clave</string>
+    <string name="ya_tengo_clave">Ya tengo mi clave</string>
+    <string name="clave_guardada">Clave guardada. Ya puedes ingresar.</string>
+    <string name="espera">Un momento…</string>
+    <string name="salir">Salir</string>
+    <string name="abrir">Abrir</string>
+    <string name="visitas">Visitas</string>
+    <string name="accesos">Accesos</string>
+    <string name="acerca">Acerca de</string>
+    <string name="barrera_conectada">Barrera conectada</string>
+    <string name="barrera_sin_conexion">La barrera está sin conexión. Usa tu tarjeta o pide ayuda en conserjería.</string>
+    <string name="abrir_para">Abrir para %1$s</string>
+    <string name="confirma_abrir">Hazlo solo si estás frente a la barrera. Quedará registrado a tu nombre.</string>
+    <string name="abriendo">Esperando a la barrera…</string>
+    <string name="abierta">Barrera abierta.</string>
+    <string name="sin_confirmar">La barrera no confirmó. Mírala antes de avanzar o pide ayuda en conserjería.</string>
+    <string name="no_abre">No abre: %1$s.</string>
+    <string name="arrendada">%1$s está arrendada. Tuvo %2$d entradas en 7 días. El detalle pertenece a quien vive ahí.</string>
+    <string name="contrato_hasta">Contrato hasta el %1$s.</string>
+    <string name="sin_unidades">No tienes unidades vigentes. Consulta en administración.</string>
+    <string name="solo_comunidad">Esta app es para dueños y residentes. Administración y conserjería usan el panel web.</string>
+    <string name="invitar">Invitar a alguien</string>
+    <string name="nombre">Nombre</string>
+    <string name="unidad">Unidad</string>
+    <string name="patente">Patente (opcional)</string>
+    <string name="llega">Llega</string>
+    <string name="duracion">El pase dura</string>
+    <string name="crear_pase">Crear pase</string>
+    <string name="pase_creado">Pase para %1$s</string>
+    <string name="pase_codigo">Código: %1$s\n\nLa visita lo dice en conserjería. Se muestra una sola vez.</string>
+    <string name="pase_compartir">Hola, %1$s. Tu código para entrar es %2$s. Dilo en conserjería. Sirve desde el %3$s hasta el %4$s.</string>
+    <string name="compartir">Compartir</string>
+    <string name="listo">Listo</string>
+    <string name="sin_pases">No tienes pases vigentes.</string>
+    <string name="anular">Anular pase</string>
+    <string name="confirma_anular">¿Anular el pase de %1$s?</string>
+    <string name="cancelar">Cancelar</string>
+    <string name="sin_accesos">Todavía no hay accesos que mostrar.</string>
+    <string name="reintentar">Reintentar</string>
+    <string name="error_red">No hay conexión con el servidor. Revisa tu internet y la dirección.</string>
+    <string name="error_servidor">El servidor respondió algo inesperado. Intenta de nuevo.</string>
+    <string name="error_direccion">Escribe la dirección completa, por ejemplo https://condominio.cl</string>
+    <string name="creditos">Tranquera controla el acceso de un condominio con varios dueños.\n\nProyecto de INACAP, 2025, de Isaac Catalán y Alonzo Oviedo.</string>
+    <string-array name="duraciones">
+        <item>2 horas</item>
+        <item>4 horas</item>
+        <item>1 día</item>
+        <item>3 días</item>
+        <item>7 días</item>
+    </string-array>
+</resources>

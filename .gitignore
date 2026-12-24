@@ -1,4 +1,11 @@
-# Claves locales
+# Claves y datos locales: nunca se suben
 config.local.php
 secrets.h
+placa.local.json
 .env
+
+__pycache__/
+*.exe
+*.obj
+.idea/
+.vscode/

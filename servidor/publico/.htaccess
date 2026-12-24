@@ -1,0 +1,6 @@
+Options -Indexes
+RewriteEngine On
+# Apache no siempre entrega esta cabecera a PHP
+RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteRule ^ index.php [L]

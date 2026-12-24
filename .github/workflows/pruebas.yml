@@ -1,0 +1,60 @@
+name: Pruebas
+on: [push, pull_request]
+permissions:
+  contents: read
+
+jobs:
+  servidor:
+    runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_ROOT_PASSWORD: solo-para-pruebas
+          MYSQL_DATABASE: tranquera_prueba
+        ports: ["3306:3306"]
+        options: --health-cmd "mysqladmin ping -h 127.0.0.1" --health-interval 5s --health-retries 20
+    env:
+      TRANQUERA_BD_USUARIO: root
+      TRANQUERA_BD_CLAVE: solo-para-pruebas
+      TRANQUERA_BD_NOMBRE: tranquera_prueba
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.3"
+          extensions: pdo_mysql, mbstring
+      - name: Claves al azar para esta ejecución
+        run: |
+          echo "TRANQUERA_APP_CLAVE=$(openssl rand -hex 32)" >> "$GITHUB_ENV"
+          echo "TRANQUERA_TARJETAS_CLAVE=$(openssl rand -hex 32)" >> "$GITHUB_ENV"
+          echo "TRANQUERA_DEMO_CLAVE=$(openssl rand -hex 8)" >> "$GITHUB_ENV"
+      - run: bash servidor/pruebas/todas.sh
+
+  placa:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Reglas de la placa
+        run: g++ -std=c++17 -Wall -Wextra firmware/pruebas/reglas.cpp -o reglas && ./reglas
+      - uses: arduino/setup-arduino-cli@v2
+      - name: Compilar para NodeMCU
+        run: |
+          cp firmware/tranquera/secrets.example.h firmware/tranquera/secrets.h
+          URL=https://arduino.esp8266.com/stable/package_esp8266com_index.json
+          arduino-cli core update-index --additional-urls "$URL"
+          arduino-cli core install esp8266:esp8266 --additional-urls "$URL"
+          arduino-cli lib install MFRC522 "Adafruit NeoPixel"
+          arduino-cli compile --fqbn esp8266:esp8266:nodemcuv2 firmware/tranquera
+
+  app:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - name: Compilar la app
+        working-directory: app-android
+        run: bash gradlew assembleDebug --no-daemon

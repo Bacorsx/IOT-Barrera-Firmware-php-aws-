@@ -1,136 +1,146 @@
-🚧 Proyecto IoT: Sistema de Control de Acceso con Barrera Automatizada
-Proyecto estudiantil de automatización e IoT que integra un sistema embebido (ESP8266), una aplicación móvil Android y un backend en PHP con base de datos MySQL, para controlar el acceso a un área restringida mediante tarjetas RFID o PIN desde la app.
+# Tranquera
 
-📖 Descripción General
-Este proyecto nace como parte de un trabajo académico para demostrar la integración de tecnologías IoT, desarrollo móvil y servicios web. Simula un sistema de control de acceso para una empresa o estacionamiento, donde:
+Control de acceso con barrera para un condominio donde cada unidad tiene su propio dueño. Responde dos preguntas en cada entrada: **quién la autorizó y a qué unidad va**.
 
-Un dispositivo físico (ESP8266) lee tarjetas RFID, controla un servo motor (barrera) y muestra estados con LEDs.
+Una placa ESP8266 lee tarjetas y mueve la barrera, un servidor PHP decide con los datos en MySQL, un panel web lo administra y una app Android en Kotlin permite abrir e invitar.
 
-Una app Android permite abrir la barrera remotamente usando un PIN.
+![Portería: visitas esperadas, visitas dentro y últimos accesos](docs/porteria.jpg)
 
-Un backend en PHP centraliza la lógica de negocio, gestiona usuarios y registra todos los intentos de acceso en una base de datos MySQL.
+*Todas las personas, unidades y patentes de las imágenes son ficticias.*
 
-El sistema funciona de manera autónoma: el ESP8266 consulta periódicamente al servidor si hay un nuevo intento de acceso (desde RFID o app) y actúa en consecuencia.
+## Qué hace
 
-✨ Características Principales
-🔐 Autenticación dual: RFID (tarjeta/llavero) y PIN desde la app.
+- **Permisos repartidos.** Una persona puede tener varias unidades y una unidad varios dueños. Si está arrendada, entra e invita quien la arrienda, y el dueño ve el contrato y un total semanal, no el detalle de su arrendatario.
+- **Arriendos con término.** El permiso termina solo en la fecha del contrato.
+- **Pases de visita.** Quien vive en la unidad entrega un código. La visita lo dice en conserjería y no instala nada.
+- **Monitoreo.** Rechazos, visitas que no han salido, órdenes sin confirmar y cortes de conexión.
+- **Funciona sin internet.** La placa guarda por 24 horas una lista de residentes y envía después lo que ocurrió.
+- **Análisis.** Entradas por hora, unidad y tipo, con [consultas SQL comentadas](servidor/sql/consultas.sql) y un CSV sin nombres.
 
-🌐 Comunicación en la nube: Todos los dispositivos se comunican vía HTTP con un servidor PHP alojado en AWS.
+![Análisis: entradas por día y hora](docs/analisis.jpg)
 
-📱 App Android nativa: Escrita en Kotlin, permite gestionar usuarios y abrir la barrera.
+## Pruébalo sin la placa
 
-🗄️ Base de datos centralizada: Registra usuarios, PINs y todos los intentos de acceso.
+Necesitas PHP 8.2 o superior con `pdo_mysql`, MySQL 8 o MariaDB 10.11, y Python 3. En Windows funciona dentro de WSL.
 
-💡 Feedback visual: Anillo de LEDs NeoPixel en el ESP8266 indica estado (conectando, acceso permitido/denegado).
+1. Crea una base vacía y un usuario:
 
-⚙️ Servo motor: Abre y cierra la barrera automáticamente tras validación.
+   ```sql
+   CREATE DATABASE tranquera CHARACTER SET utf8mb4;
+   CREATE USER 'tranquera'@'localhost' IDENTIFIED BY 'elige-una-clave';
+   GRANT ALL ON tranquera.* TO 'tranquera'@'localhost';
+   ```
 
-🗂️ Estructura del Repositorio
-text
-IOT-Barrera-Firmware-php-aws-/
-├── a.ino                      # Firmware para ESP8266 (IDE Arduino)
-├── kotlin iot/                # Código fuente de la App Android (Kotlin)
-└── php/                       # Backend API REST (PHP)
-    ├── db.php                 # Conexión a la base de datos
-    ├── apiregusu.php          # Registrar usuario
-    ├── apiconsultausu.php     # Consultar usuario
-    ├── apimodusu.php          # Modificar usuario
-    ├── apidelusu.php          # Eliminar usuario
-    ├── apirecuperar*.php      # Recuperación de PIN/contraseña
-    ├── insertar_intento_directo.php  # Registrar intento desde RFID
-    ├── registrar_acceso_app_pin.php  # Registrar intento desde app
-    ├── listar_intentos_acceso.php    # Historial de accesos
-    └── ... (otros endpoints)
-🛠️ Tecnologías Utilizadas
-Componente	Tecnología
-Firmware	C++ (Arduino) para ESP8266
-Backend	PHP 7+ (sin framework)
-Base de Datos	MySQL / MariaDB
-App Móvil	Kotlin (Android Studio)
-Comunicación	HTTP / REST
-Hardware	NodeMCU ESP8266, MFRC522 RFID, Servo SG90, NeoPixel Ring
-🔧 Instalación y Configuración
-1. Requisitos Previos
-Hardware: NodeMCU, módulo RFID RC522, servo motor, anillo NeoPixel.
+2. Crea la configuración y escribe en `servidor/config.local.php` ese usuario y su clave:
 
-Software: Arduino IDE (con librerías: ESP8266WiFi, MFRC522, Adafruit_NeoPixel, Servo).
+   ```bash
+   php servidor/herramientas/instalar.php --config
+   ```
 
-Servidor: PHP 7+ y MySQL (puedes usar XAMPP local o AWS).
+3. Crea las tablas y 90 días de movimiento ficticio:
 
-2. Configurar el Backend (PHP + BD)
-Importa el script SQL (no incluido, pero puedes generar las tablas según los endpoints).
+   ```bash
+   php servidor/herramientas/instalar.php --demo
+   ```
 
-Copia php/config.local.example.php como php/config.local.php y completa los datos de MySQL y del correo. Ese archivo no se sube a Git.
+4. Inicia el servidor y, en otra terminal, la placa simulada:
 
-Sube la carpeta php/ a tu servidor web (por ejemplo, en AWS EC2 o en un hosting compartido).
+   ```bash
+   PHP_CLI_SERVER_WORKERS=4 php -S 127.0.0.1:8080 -t servidor/publico servidor/publico/index.php
+   python3 simulador/placa.py
+   ```
 
-Asegúrate de que los endpoints sean accesibles públicamente (o desde la red local).
+Abre <http://127.0.0.1:8080>. La clave de las cuentas ficticias está en `DEMO_CLAVE`, dentro de `servidor/config.local.php`.
 
-3. Configurar el Firmware (ESP8266)
-Abre a.ino en Arduino IDE.
+| Cuenta | Qué muestra |
+|---|---|
+| `raul@ejemplo.cl` | Administración: personas, unidades, análisis y auditoría |
+| `elena@ejemplo.cl` | Conserjería: ingreso y salida de visitas |
+| `marta@ejemplo.cl` | Dueña de A-12, donde vive, y de B-21, que arrienda |
+| `camila@ejemplo.cl` | Arrendataria de B-21 |
 
-Copia secrets.example.h como secrets.h, junto a a.ino, y completa los datos de tu red WiFi. Ese archivo no se sube a Git.
+En la placa simulada escribe `tarjeta Marta`, `tarjeta Andrés` (su arriendo terminó), `cortar` y `boton`.
 
-Cambia las URLs SERVER_URL y SERVER_LAST_URL apuntando a tus archivos PHP alojados en el servidor.
+Para empezar con datos propios usa `instalar.php --admin Nombre Apellido correo` en lugar de `--demo`, y programa `servidor/herramientas/purgar.php` una vez al día.
 
-Conecta el hardware según los pines definidos en el código (D1, D2, D4, D0).
+## Cómo está armado
 
-Carga el firmware al ESP8266.
+```
+firmware/     placa ESP8266 (Arduino, C++) y pruebas de su lógica
+servidor/     PHP sin framework: reglas, panel, API, esquema y pruebas
+app-android/  app en Kotlin, sin bibliotecas externas
+simulador/    placa simulada en Python, con el mismo protocolo
+```
 
-4. Configurar la App Android
-Abre la carpeta kotlin iot/ en Android Studio.
+```mermaid
+flowchart LR
+  tarjeta([Tarjeta]) --> placa[Placa ESP8266]
+  boton([Botón de salida]) --> placa
+  placa <-->|mensajes firmados| servidor[Servidor PHP]
+  app[App Android] --> servidor
+  panel[Panel web] --> servidor
+  servidor --> bd[(MySQL)]
+```
 
-Ajusta la URL base de la API en el código (por ejemplo, en las clases de red).
+- **El servidor decide.** La app y la placa no envían quién manda ni qué rol tiene: los permisos salen de los vínculos vigentes en la base ([Vinculos.php](servidor/src/Vinculos.php), [Accesos.php](servidor/src/Accesos.php)).
+- **Mensajes firmados.** La placa habla por HTTP. Cada mensaje y cada respuesta llevan una firma HMAC-SHA256 y un contador, así que no se pueden inventar ni repetir ([Placa.php](servidor/src/Placa.php)). No van cifrados.
+- **Órdenes de un solo uso.** Una orden de apertura se entrega una vez y vence a los 10 segundos: reiniciar la placa no repite aperturas.
+- **Una sola fuente de reglas.** Los 90 días de demostración pasan por las mismas funciones que una entrada real.
 
-Compila y ejecuta en tu dispositivo Android.
+## Salida y emergencias
 
-🚀 Uso del Sistema
-Registro de usuarios: Desde la app o mediante llamadas a la API, se registran usuarios con su PIN.
+- Salir nunca pide permiso. El botón de la barrera abre primero y avisa después, aun sin servidor. Si la placa está esperando una respuesta, puede tardar unos segundos.
+- Conserjería o administración pueden dejar la barrera abierta en una emergencia. El firmware admite además un interruptor físico.
+- Este prototipo usa un servo pequeño. Una barrera real necesita sensor de presencia, apertura manual y liberación al cortarse la luz, y no debe ser la única salida.
 
-Acceso por RFID: Acerca una tarjeta/llavero al lector. El ESP8266 envía el UID al servidor. Si el usuario está registrado, se abre la barrera.
+## Privacidad
 
-Acceso desde la app: Introduce tu PIN en la app y pulsa "Abrir". El servidor valida y envía la orden al ESP8266 a través del polling.
+- El número de la tarjeta no se guarda, solo una huella calculada con una clave.
+- La patente se ve completa solo mientras la visita está dentro, en conserjería, y para quien invitó.
+- El detalle de accesos dura 90 días y luego queda en totales sin personas. El nombre y la patente de una visita se borran a los 30 días. Son plazos propuestos por este proyecto, no exigidos por ley.
+- Las consultas de administración al historial quedan en auditoría.
 
-Historial: Todos los intentos (exitosos o fallidos) quedan registrados en la BD.
+Referencias: [Ley 19.628](https://www.bcn.cl/leychile/navegar?idNorma=141599) y [Ley 21.719](https://www.bcn.cl/leychile/navegar?idNorma=1209272), sobre datos personales, y [Ley 21.442](https://www.bcn.cl/leychile/navegar?idNorma=1174663), de copropiedad inmobiliaria.
 
-📊 Diagrama de Flujo del Sistema
-text
-┌─────────────┐      ┌─────────────┐      ┌─────────────┐
-│   ESP8266   │      │   Servidor  │      │  App Android│
-│  (Hardware) │      │  (PHP + DB) │      │  (Kotlin)   │
-└─────────────┘      └─────────────┘      └─────────────┘
-      │                      │                      │
-      │ (1) RFID detectado   │                      │
-      ├─────────────────────►│                      │
-      │                      │ (2) Validar usuario  │
-      │                      │ y registrar intento  │
-      │                      │                      │
-      │                      │ (3) PIN desde app    │
-      │                      │◄─────────────────────┤
-      │                      │                      │
-      │ (4) Polling cada 1s  │                      │
-      ├─────────────────────►│                      │
-      │◄───── (5) Resultado  │                      │
-      │        (PERMITIDO/)  │                      │
-      │                      │                      │
-      │ (6) Abrir/cerrar     │                      │
-      │      barrera         │                      │
-      │                      │                      │
-⚠️ Consideraciones de Seguridad (Importante)
-Credenciales: las claves van en php/config.local.php y secrets.h, que están en .gitignore. Nunca las escribas en el código.
+## Instalar la placa
 
-Autenticación API: Los endpoints PHP no implementan autenticación ni HTTPS. En un entorno real, deberías agregar tokens o API keys y usar SSL.
+Materiales: NodeMCU ESP8266, lector RC522, servo, anillo NeoPixel de 12 luces y un botón.
 
-Inyección SQL: Los archivos PHP no utilizan consultas preparadas (se recomienda migrar a PDO o mysqli con bind).
+| Pieza | Pines |
+|---|---|
+| RC522 | RST D1, SDA D2, SCK D5, MISO D6, MOSI D7, 3V3 |
+| NeoPixel | D4 |
+| Servo | D0 |
+| Botón de salida | RX y GND |
 
-🤝 Contribuciones
-Este es un proyecto estudiantil, pero las contribuciones son bienvenidas. Si deseas mejorar el código, añadir funcionalidades o corregir errores, abre un issue o envía un pull request.
+Copia `firmware/tranquera/secrets.example.h` como `secrets.h`, complétalo y carga `firmware/tranquera/tranquera.ino` desde Arduino IDE con el soporte ESP8266 y las bibliotecas MFRC522 y Adafruit NeoPixel. La clave de la placa se crea en el panel, en Barrera. Para que la placa llegue a tu computador, inicia el servidor en `0.0.0.0:8080` y solo dentro de tu red.
 
-📄 Licencia
-Este proyecto se distribuye bajo la licencia MIT. Puedes usarlo, modificarlo y distribuirlo libremente.
+## App
 
-📧 Contacto
-Desarrollado por Bacorsx (GitHub). Para dudas o sugerencias, abre un issue en este repositorio.
+Abre `app-android/` en Android Studio. La dirección del servidor se escribe al ingresar; en el emulador es `http://10.0.2.2:8080`. La versión publicada solo acepta HTTPS.
 
-🙏 Agradecimientos
-A los profesores y compañeros que guiaron este proyecto, y a la comunidad open-source por las librerías y herramientas utilizadas.
+## Pruebas
+
+```bash
+bash servidor/pruebas/todas.sh
+g++ -std=c++17 firmware/pruebas/reglas.cpp -o reglas && ./reglas
+```
+
+Las del servidor borran la base que indiques, cuyo nombre debe terminar en `_prueba`. Cubren permisos, pases, retención, protocolo de la placa, panel y API. GitHub Actions las repite con MySQL y además compila el firmware y la app.
+
+## Límites conocidos
+
+- Las tarjetas RFID comunes se pueden clonar. Un condominio real debería usar tarjetas con cifrado.
+- Tras un corte de luz sin servidor, la placa no sabe la hora: funciona el botón, no las tarjetas.
+- Las visitas entran por conserjería. La app no comprueba que la persona esté frente a la barrera: pide confirmarlo y lo registra.
+- Fuera de una red local, el servidor debe usar HTTPS.
+
+## Si fueran varios condominios
+
+Hoy la base representa uno solo. Habría que agregar una tabla `condominio`, asociar a ella las unidades y los equipos, dar el rol por condominio en lugar de por cuenta, filtrar por condominio cada consulta de administración y conserjería, y usar claves de tarjetas distintas en cada uno. Las reglas de dueños, arriendos y pases no cambiarían.
+
+## Autores
+
+Isaac Catalán y Alonzo Oviedo, INACAP, 2025. La primera versión de la app está en [IOT-Barrera-APP](https://github.com/Bacorsx/IOT-Barrera-APP). La segunda versión, de diciembre de 2026, se escribió con ayuda de Claude Code.
+
+Licencia MIT.

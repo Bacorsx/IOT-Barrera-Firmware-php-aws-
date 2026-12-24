@@ -1,0 +1,2 @@
+<?php $titulo = 'Auditoría' ?>
+<h1>Quién cambió o consultó qué</h1><table class="apila"><thead><tr><th>Fecha</th><th>Persona</th><th>Acción</th><th>Detalle</th></tr></thead><tbody><?php foreach ($lista as $l): ?><tr><td data-l="Fecha"><?= e(Vista::momento($l['en'])) ?></td><td data-l="Persona"><?= e($l['nombre'] ?? 'Sistema') ?></td><td data-l="Acción"><?= e(ucfirst(mb_strtolower(str_replace('_', ' ', $l['accion'])))) ?></td><td data-l="Detalle"><?= e($l['detalle']) ?></td></tr><?php endforeach ?></tbody></table>
