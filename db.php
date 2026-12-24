@@ -14,11 +14,12 @@ if (php_sapi_name() !== 'cli') {
 
 date_default_timezone_set('America/Santiago');
 
-// --- Credenciales ---
-$DB_HOST    = '';       
-$DB_NAME    = '';
-$DB_USER    = '';    
-$DB_PASS    = '';     
+// --- Credenciales: config.local.php (no se sube a Git) o variables de entorno ---
+$cfg = is_file(__DIR__ . '/config.local.php') ? require __DIR__ . '/config.local.php' : [];
+$DB_HOST    = $cfg['DB_HOST'] ?? (getenv('DB_HOST') ?: '127.0.0.1'); // 127.0.0.1 evita sockets/SELinux
+$DB_NAME    = $cfg['DB_NAME'] ?? (getenv('DB_NAME') ?: 'AppIOT');
+$DB_USER    = $cfg['DB_USER'] ?? (getenv('DB_USER') ?: '');
+$DB_PASS    = $cfg['DB_PASS'] ?? (getenv('DB_PASS') ?: '');
 $DB_CHARSET = 'utf8mb4';
 
 // --- MySQLi (para scripts existentes que usan mysqli_* o $conn) ---

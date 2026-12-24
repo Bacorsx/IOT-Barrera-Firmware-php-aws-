@@ -60,7 +60,7 @@ Servidor: PHP 7+ y MySQL (puedes usar XAMPP local o AWS).
 2. Configurar el Backend (PHP + BD)
 Importa el script SQL (no incluido, pero puedes generar las tablas según los endpoints).
 
-Edita php/db.php con tus credenciales de MySQL.
+Copia php/config.local.example.php como php/config.local.php y completa los datos de MySQL y del correo. Ese archivo no se sube a Git.
 
 Sube la carpeta php/ a tu servidor web (por ejemplo, en AWS EC2 o en un hosting compartido).
 
@@ -69,7 +69,7 @@ Asegúrate de que los endpoints sean accesibles públicamente (o desde la red lo
 3. Configurar el Firmware (ESP8266)
 Abre a.ino en Arduino IDE.
 
-Cambia las constantes SSID y PASSWORD con los datos de tu red WiFi.
+Copia secrets.example.h como secrets.h, junto a a.ino, y completa los datos de tu red WiFi. Ese archivo no se sube a Git.
 
 Cambia las URLs SERVER_URL y SERVER_LAST_URL apuntando a tus archivos PHP alojados en el servidor.
 
@@ -117,7 +117,7 @@ text
       │      barrera         │                      │
       │                      │                      │
 ⚠️ Consideraciones de Seguridad (Importante)
-Credenciales expuestas: En el código a.ino aparecen el SSID y contraseña de WiFi en texto plano. No subas este archivo a un repositorio público sin ofuscarlos.
+Credenciales: las claves van en php/config.local.php y secrets.h, que están en .gitignore. Nunca las escribas en el código.
 
 Autenticación API: Los endpoints PHP no implementan autenticación ni HTTPS. En un entorno real, deberías agregar tokens o API keys y usar SSL.
 
