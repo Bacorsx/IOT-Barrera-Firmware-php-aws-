@@ -1,0 +1,1 @@
+<section class="angosto"><h1><?= e($titulo) ?></h1><p class="codigo"><?= e(trim($codigo)) ?></p><p><?= e($texto) ?></p><p><b>Se muestra una sola vez.</b></p><p><a class="boton" href="<?= e($volver) ?>">Listo</a></p></section>

@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/azul"
+    android:fitsSystemWindows="true"
+    android:orientation="vertical">
+
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:orientation="horizontal" android:paddingStart="20dp" android:paddingEnd="8dp">
+        <TextView android:id="@+id/nombre" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:textColor="@color/blanco" android:textSize="20sp" android:textStyle="bold" />
+        <Button android:id="@+id/acerca" style="?android:attr/borderlessButtonStyle" android:layout_width="wrap_content" android:layout_height="52dp" android:text="@string/acerca" android:textAllCaps="false" android:textColor="@color/blanco" />
+        <Button android:id="@+id/salir" style="?android:attr/borderlessButtonStyle" android:layout_width="wrap_content" android:layout_height="52dp" android:text="@string/salir" android:textAllCaps="false" android:textColor="@color/blanco" />
+    </LinearLayout>
+
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
+        <Button android:id="@+id/verAbrir" style="@style/Pestana" android:text="@string/abrir" />
+        <Button android:id="@+id/verVisitas" style="@style/Pestana" android:text="@string/visitas" />
+        <Button android:id="@+id/verAccesos" style="@style/Pestana" android:text="@string/accesos" />
+    </LinearLayout>
+
+    <ScrollView android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:background="@color/blanco" android:fillViewport="true">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="20dp">
+            <TextView android:id="@+id/estado" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="14dp" android:accessibilityLiveRegion="polite" android:textSize="17sp" />
+
+            <LinearLayout android:id="@+id/formulario" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="28dp" android:orientation="vertical" android:visibility="gone">
+                <TextView style="@style/Titulo" android:text="@string/invitar" />
+                <TextView style="@style/Etiqueta" android:labelFor="@+id/visita" android:text="@string/nombre" />
+                <EditText android:id="@+id/visita" style="@style/Campo" android:importantForAutofill="no" android:inputType="textPersonName|textCapWords" android:maxLength="80" />
+                <TextView style="@style/Etiqueta" android:text="@string/unidad" />
+                <Spinner android:id="@+id/unidad" style="@style/Campo" android:contentDescription="@string/unidad" />
+                <TextView style="@style/Etiqueta" android:text="@string/llega" />
+                <Button android:id="@+id/llega" style="@style/BotonClaro" />
+                <TextView style="@style/Etiqueta" android:text="@string/duracion" />
+                <Spinner android:id="@+id/duracion" style="@style/Campo" android:contentDescription="@string/duracion" android:entries="@array/duraciones" />
+                <TextView style="@style/Etiqueta" android:labelFor="@+id/patente" android:text="@string/patente" />
+                <EditText android:id="@+id/patente" style="@style/Campo" android:importantForAutofill="no" android:inputType="textCapCharacters|textNoSuggestions" android:maxLength="8" />
+                <Button android:id="@+id/crear" style="@style/Boton" android:text="@string/crear_pase" />
+            </LinearLayout>
+
+            <LinearLayout android:id="@+id/lista" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" />
+        </LinearLayout>
+    </ScrollView>
+</LinearLayout>
